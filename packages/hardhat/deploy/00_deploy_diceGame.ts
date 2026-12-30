@@ -19,11 +19,15 @@ export default deployScript(
       args: [],
     });
 
+    // Testnet ETH is scarce, so fund the game with less on live networks
+    const chainId = Number(await env.network.provider.request({ method: "eth_chainId" }));
+    const initialFunding = chainId === 31337 ? "0.05" : "0.005";
+
     // env.deploy ignores `value`; fund the contract separately (DiceGame has receive())
     await env.tx({
       account: deployer,
       to: diceGame.address,
-      value: parseEther("0.05"),
+      value: parseEther(initialFunding),
     });
 
     console.log("Deployed Dice Game Contract Address", diceGame.address);
